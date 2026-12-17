@@ -5,10 +5,19 @@ All notable changes to Mimikit (called Asset Den until 0.4.0) are documented her
 
 ## [Unreleased]
 
+## [1.0.1-workflow.1] - 2026-12-17
+
+### 中文
+
+- 再次启动会唤回已运行的窗口。窗口在前台时，按全局快捷键会收进托盘，再按即可唤回。默认快捷键为 Ctrl+Shift+M。
+- 在资源管理器中右键导入文件夹或预览资产。两个菜单项可在「设置 → 通用」中独立关闭。桌面和磁盘根目录不能通过右键导入，单文件预览不会自动入库。
+- 本版开始从 zhangzifan69-a11y/mimikit 获取签名更新。旧版需要手动安装本版一次。
+
 ### Windows
 
 - Opening Mimikit again brings the running window back, including from the tray. The global shortcut hides the foreground window in the tray and brings it back on the next press.
 - File Explorer can add a folder to the library or preview a supported file without importing it. Both commands are on by default and can be switched off independently in Settings → General. Folder import excludes desktops and drive roots.
+- Signed updates now come from zhangzifan69-a11y/mimikit. Install this version manually once to switch from the previous channel.
 
 ## [1.0.0] - 2026-12-13
 

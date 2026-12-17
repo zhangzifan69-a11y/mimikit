@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sanchezrobertodev/mimikit/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sanchezrobertodev/mimikit?label=release"></a>
+  <a href="https://github.com/zhangzifan69-a11y/mimikit/releases/latest"><img alt="Latest workflow release" src="https://img.shields.io/github/v/release/zhangzifan69-a11y/mimikit?label=release"></a>
   <img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-green"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/sanchezrobertodev/mimikit/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://github.com/zhangzifan69-a11y/mimikit/releases/latest"><strong>Download for Windows x64</strong></a> ·
   <a href="#features">Features</a> ·
   <a href="#documentation">Docs</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -170,21 +170,17 @@ The screenshots show a small sample library generated for them: procedural sprit
 
 ## Install
 
-Download the file for your OS from the
-[latest release](https://github.com/sanchezrobertodev/mimikit/releases/latest).
-
-| OS | File | Notes |
-|---|---|---|
-| Windows | `Mimikit_<version>_x64-setup.exe` | Installs per user, without admin rights. The build isn't code-signed, so SmartScreen may warn: choose **More info → Run anyway**. |
-| macOS | `Mimikit_<version>_universal.dmg` | Apple Silicon and Intel. Drag the app to Applications. It isn't signed with an Apple Developer ID or notarized, so Gatekeeper blocks the first launch: open **System Settings → Privacy & Security** and choose **Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Mimikit.app"`). Updates installed by the app don't ask again. |
-| Linux | `Mimikit_<version>_amd64.AppImage` or `Mimikit_<version>_amd64.deb` | The AppImage runs anywhere (`chmod +x` it first) and updates itself. The `.deb` installs system-wide and doesn't update itself: install the next `.deb` by hand. Install the GStreamer plugins for MP4/H.264 video previews. |
+Download `Mimikit_<version>_x64-setup.exe` from the
+[latest Workflow release](https://github.com/zhangzifan69-a11y/mimikit/releases/latest).
+This Windows x64 build installs per user as **Mimikit Workflow**. Back up your library and quit all older copies
+before installing. It shares the library with upstream Mimikit, whose older releases cannot read the enhanced schema.
+The updater signature is separate from Windows Authenticode. SmartScreen may warn about the installer.
 
 ### Updates
 
-Installed copies check for a new version on launch, and whenever you press **Check for updates** in the sidebar footer
-or the search palette. A new version shows its notes, and **Install & restart** downloads it, verifies its signature
-and relaunches. Windows, macOS and the Linux AppImage update themselves; a `.deb` install doesn't. More in
-[Updates](docs/updates.md).
+Install `1.0.1-workflow.1` or later manually once to switch to this fork's signed Windows updates. Use **Check for
+updates** in the sidebar footer or search palette. **Install & restart** verifies the download before installation.
+See [Updates](docs/updates.md) for migration and backup guidance.
 
 ## Keyboard shortcuts
 
@@ -298,8 +294,7 @@ They land in `src-tauri/target/release/bundle/` (`nsis/` or `msi/` on Windows, `
 or `rpm/` on Linux). A build without the signing key can't install updates from the feed.
 
 Run `make check` before every push. It typechecks and bundles the frontend, then runs rustfmt, clippy (warnings are
-errors) and the Rust tests. These local checks replace CI on push: the only GitHub workflow is **Release**, started by
-hand to publish the macOS and Linux builds. [Publishing a release](docs/releasing.md) has the steps.
+errors) and the Rust tests. See [Publishing a release](docs/releasing.md) for the Windows Workflow channel.
 
 - Run `node --experimental-strip-types scripts/bench-library.mjs` for in-memory filtering, sorting and 20 saved
   searches on 10,000 and 100,000 generated assets. Add `--stress` for 500,000 instead. Compare median and p95

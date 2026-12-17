@@ -12,18 +12,18 @@
 // built from the same commit (the second refuses otherwise). The workflow
 // creates it as a draft, so the feed never announces a version Windows can't install yet; make release publishes it.
 //
-// The signing key defaults to ~/.tauri/asset-den.key (override with TAURI_SIGNING_PRIVATE_KEY, a path or the key
+// The signing key defaults to ~/.tauri/mimikit-workflow.key (override with TAURI_SIGNING_PRIVATE_KEY, a path or the key
 // itself, and TAURI_SIGNING_PRIVATE_KEY_PASSWORD). Keep it out of the repo: installed copies only accept updates
 // signed with it.
 
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeFeed } from "./feed.mjs";
 
-const RELEASES_REPO = "sanchezrobertodev/mimikit";
+const RELEASES_REPO = "zhangzifan69-a11y/mimikit";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const argv = process.argv.slice(2);
 const args = new Set(argv);
@@ -31,13 +31,16 @@ const dryRun = args.has("--dry-run");
 const buildOnly = args.has("--build-only");
 
 const read = (p) => readFileSync(join(root, p), "utf8");
-const version = JSON.parse(read("src-tauri/tauri.conf.json")).version;
+const { version, plugins, productName } = JSON.parse(read("src-tauri/tauri.conf.json"));
+const endpoint = `https://github.com/${RELEASES_REPO}/releases/latest/download/latest.json`;
+if (plugins.updater.endpoints.length !== 1 || plugins.updater.endpoints[0] !== endpoint)
+  fail("The updater must use the workflow release feed.");
 const pkgVersion = JSON.parse(read("package.json")).version;
 const cargoVersion = /^version\s*=\s*"([^"]+)"/m.exec(read("src-tauri/Cargo.toml"))?.[1];
 if (pkgVersion !== version || cargoVersion !== version)
   fail(`Versions differ: tauri.conf.json ${version}, package.json ${pkgVersion}, Cargo.toml ${cargoVersion}. Make them match.`);
 
-const keyDefault = join(homedir(), ".tauri", "asset-den.key");
+const keyDefault = join(homedir(), ".tauri", "mimikit-workflow.key");
 const env = { ...process.env };
 if (!env.TAURI_SIGNING_PRIVATE_KEY && existsSync(keyDefault)) env.TAURI_SIGNING_PRIVATE_KEY = keyDefault;
 env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ??= "";
@@ -110,16 +113,18 @@ if (!dryRun) {
 console.log(`Building Mimikit ${version} (NSIS installer, signed)…`);
 run("npx", ["tauri", "build", "--bundles", "nsis"]);
 
-const bundle = join(root, "src-tauri", "target", "release", "bundle", "nsis");
-const built = join(bundle, `Mimikit_${version}_x64-setup.exe`);
+const target = env.CARGO_TARGET_DIR ? resolve(root, env.CARGO_TARGET_DIR) : join(root, "src-tauri", "target");
+const bundle = join(target, "release", "bundle", "nsis");
+const built = join(bundle, `${productName}_${version}_x64-setup.exe`);
 if (!existsSync(built) || !existsSync(`${built}.sig`)) fail(`Expected ${built} and its .sig after the build.`);
-const files = [stage(built, installer)];
+const files = [stage(built, installer), stage(`${built}.sig`, `${installer}.sig`)];
 const platform = { signature: readFileSync(`${built}.sig`, "utf8").trim(), url: assetUrl(installer) };
 // The updater looks for "<os>-<arch>-<installer>" first, then "<os>-<arch>".
 const platforms = { "windows-x86_64-nsis": platform, "windows-x86_64": platform };
 
+writeFeed(feedFor(platforms));
+run("cargo", ["run", "--locked", "--manifest-path", "src-tauri/Cargo.toml", "--example", "verify_feed", "--", out, version, "--windows-only"]);
 if (dryRun) {
-  writeFeed(feedFor(platforms));
   console.log(`Wrote ${files[0]} and latest.json. Dry run: nothing uploaded.`);
   process.exit(0);
 }

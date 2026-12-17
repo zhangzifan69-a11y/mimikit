@@ -62,7 +62,7 @@ dev:
 icons:
 	node scripts/icons.mjs
 
-## build: installers for the current OS, signed for updates when ~/.tauri/asset-den.key exists (see docs/releasing.md)
+## build: installers for the current OS, signed with the workflow key when available (see docs/releasing.md)
 build:
 	node scripts/release.mjs --build-only
 

@@ -26,10 +26,20 @@ fn main() -> Result<(), Box<dyn Error>> {
         Some("--windows-only") => true,
         _ => return Err("unexpected option".into()),
     };
-    if args.next().is_some() || version.is_empty() || !version.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
-        return Err("expected a numeric release version".into());
+    if args.next().is_some()
+        || version.is_empty()
+        || !version
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'))
+    {
+        return Err("expected a release version such as 1.0.1-workflow.1".into());
     }
     let config: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json"))?;
+    if config["plugins"]["updater"]["endpoints"]
+        != serde_json::json!(["https://github.com/zhangzifan69-a11y/mimikit/releases/latest/download/latest.json"])
+    {
+        return Err("unexpected workflow updater endpoint".into());
+    }
     let key = config["plugins"]["updater"]["pubkey"]
         .as_str()
         .ok_or("missing updater key")?;
@@ -57,7 +67,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             return Err(format!("missing or inconsistent {alias}").into());
         }
         let name = format!("Mimikit_{version}_{suffix}");
-        let url = format!("https://github.com/sanchezrobertodev/mimikit/releases/download/v{version}/{name}");
+        let url = format!("https://github.com/zhangzifan69-a11y/mimikit/releases/download/v{version}/{name}");
         if entry.url != url {
             return Err(format!("unexpected URL for {target}").into());
         }

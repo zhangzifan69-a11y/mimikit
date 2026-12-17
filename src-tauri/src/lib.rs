@@ -1200,18 +1200,10 @@ fn open_default(app: AppHandle, state: State<'_, AppState>, id: i64) -> Result<(
     app.opener().open_path(a.path, None::<&str>).map_err(err)
 }
 
-/// Whether this install can update itself from the feed: Windows x64, macOS (one universal build) and the Linux
-/// AppImage. Anything else would get a missing-platform error on every check, so it doesn't check at all.
+/// The workflow release channel currently distributes Windows x64 installers only.
 #[tauri::command]
 fn app_updates_supported() -> bool {
-    if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
-        // AppImages set APPIMAGE to their own path; a .deb install is the package manager's to update.
-        return std::env::var_os("APPIMAGE").is_some();
-    }
-    cfg!(any(
-        all(target_os = "windows", target_arch = "x86_64"),
-        target_os = "macos"
-    ))
+    cfg!(all(target_os = "windows", target_arch = "x86_64"))
 }
 
 #[tauri::command]
@@ -1321,8 +1313,8 @@ fn restore_result(state: State<'_, AppState>) -> Result<bool, String> {
 #[tauri::command]
 fn open_link(app: AppHandle, link: String) -> Result<(), String> {
     let url = match link.as_str() {
-        "releases" => "https://github.com/sanchezrobertodev/mimikit/releases",
-        "source" => "https://github.com/sanchezrobertodev/mimikit",
+        "releases" => "https://github.com/zhangzifan69-a11y/mimikit/releases",
+        "source" => "https://github.com/zhangzifan69-a11y/mimikit/tree/release/workflow",
         "ko-fi" => "https://ko-fi.com/sanchezrobertodev",
         "anthropic-keys" => "https://platform.claude.com/settings/keys",
         "vc-redist" => "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
@@ -1359,6 +1351,22 @@ pub fn run() {
         }
         return;
     }
+    let updater = tauri_plugin_updater::Builder::new();
+    // NSIS takes /D last, without quotes, even for a path containing spaces. A standalone workflow
+    // build should update beside its executable instead of following another install's registry entry.
+    #[cfg(windows)]
+    let updater = match std::env::current_exe() {
+        Ok(exe)
+            if exe
+                .file_name()
+                .is_some_and(|name| name.eq_ignore_ascii_case("mimikit.exe")) =>
+        {
+            let mut target = std::ffi::OsString::from("/D=");
+            target.push(dunce::simplified(&exe).parent().unwrap());
+            updater.installer_arg(target)
+        }
+        _ => updater,
+    };
     let builder = tauri::Builder::default();
     #[cfg(windows)]
     let builder = builder
@@ -1371,7 +1379,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_drag::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(updater.build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
             #[cfg(windows)]

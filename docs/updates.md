@@ -1,11 +1,23 @@
-# Updates
+# Workflow updates
 
-Installed copies check this repo's [releases](https://github.com/sanchezrobertodev/mimikit/releases) quietly on
-launch, and whenever you press **Check for updates** in the sidebar footer or the search palette. A new version shows
-its CHANGELOG notes, and **Install & restart** downloads it, verifies its signature and relaunches. Versions up to 0.3.6
-checked the old [asset-den-releases](https://github.com/sanchezrobertodev/asset-den-releases) repo instead; its last
-feed points them to 0.3.7 here, which checks this repo from then on.
+The Windows x64 build from [release/workflow](https://github.com/zhangzifan69-a11y/mimikit/tree/release/workflow)
+checks this fork's [signed update feed](https://github.com/zhangzifan69-a11y/mimikit/releases/latest/download/latest.json)
+at launch and when you choose **Check for updates**. Turn off the launch check in **Settings → General** if you prefer.
+**Install & restart** downloads the installer and verifies it with this fork's embedded updater public key.
 
-Windows x64, macOS (both architectures) and the Linux AppImage update themselves. A `.deb` install, or a platform the
-feed has no build for, hides **Check for updates**, so it never hits a missing-platform error. The first version with
-the updater has to be installed by hand: 0.2.0 on Windows, 0.3.7 on macOS and Linux.
+## Switching from older builds
+
+1. Make a library backup in **Settings → Backups and storage**. Keep the original assets separately.
+2. Quit Mimikit, including the tray instance. Install the Windows x64 package from
+   [Workflow releases](https://github.com/zhangzifan69-a11y/mimikit/releases/latest) once. Versions before
+   `1.0.1-workflow.1` still check the upstream repository.
+3. Launch the enhanced build to register the two optional File Explorer commands. You can disable them independently
+   in **Settings → General**. In Windows 11, look under **Show more options** if needed.
+
+Windows lists the installer as **Mimikit Workflow**. The executable stays `mimikit.exe` and the application identifier
+stays unchanged so existing libraries and preferences remain available. This also means an older official copy
+can see the same data. Keep it closed and retain your backup for a rollback. Upstream 1.0.0 cannot open a library
+already migrated by the enhanced build.
+
+The update signature covers the installer bytes. This release does not have a Windows Authenticode certificate.
+Other platforms have no automatic checks on this channel.

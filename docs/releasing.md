@@ -1,51 +1,52 @@
-# Publishing a release
+# Publishing Mimikit Workflow
 
-Every release carries all three OSes in one GitHub release and one `latest.json`. Windows is built and signed on a
-Windows PC with `make release`; macOS and Linux are built by the **Release** workflow on GitHub Actions. Each merges its
-entries into the release's `latest.json` instead of replacing it, so they can run in either order.
+Windows x64 releases come from `release/workflow` in [this fork](https://github.com/zhangzifan69-a11y/mimikit/releases).
+Keep the fork-specific public key, updater URL and Windows installer identity on this branch. Merge tested feature
+commits from `contrib/asset-library-workflow` into it when preparing a release.
 
-1. Bump the version in `src-tauri/tauri.conf.json`, `package.json` and `src-tauri/Cargo.toml`.
-2. Move the Unreleased notes in `CHANGELOG.md` under `## [x.y.z] - date`. That section becomes the release notes and
-   the in-app "What's new". Push the commit.
-3. Run the **Release** workflow from the Actions tab on that branch, with the version (`x.y.z`), or
-   `gh workflow run Release --ref master -f version=x.y.z`. It builds the universal macOS `.app` and `.dmg` and the
-   Linux AppImage and `.deb`, signs the update bundles, and adds them to release `vx.y.z`,
-   creating it as a draft if it doesn't exist yet.
-4. Run `make release-dry` to build, sign and write `release/vx.y.z/` (installer, `latest.json`, notes) without
-   uploading, then `make release` to upload the Windows installer, merge its feed entries and publish the release as
-   latest.
+## Version and build
 
-Running the workflow first is the smooth order: the draft stays invisible to installed copies until `make release`
-publishes it with every platform in the feed. If `make release` goes first, macOS and Linux copies get a "platform not
-found" error from **Check for updates** (the launch check stays quiet) until the workflow finishes. Re-running either
-replaces only its own files and feed entries. Don't run both at the same moment: the second could overwrite the
-first's feed entries.
+1. Increment the complete SemVer version, for example from `1.0.1-workflow.1` to `1.0.1-workflow.2`. Keep
+   `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`
+   in sync. Put the user-facing notes under the matching version heading in `CHANGELOG.md`.
+2. Run the checks listed in the Makefile. Commit and push the release branch.
+3. Use the original workflow signing key and password. The release script reads `TAURI_SIGNING_PRIVATE_KEY`
+   or defaults to `~/.tauri/mimikit-workflow.key`. The public half must match the key embedded in the app.
+   Keep an independent, secure backup of the private key and its password. Losing either requires a manual
+   reinstall to change keys.
+4. Run `node scripts/release.mjs --dry-run` on Windows. It builds NSIS, signs it, stages the release and verifies
+   both Windows feed entries. Use an absolute `CARGO_TARGET_DIR` outside the live executable directory.
+5. Publish the verified files as a stable GitHub release targeting the exact tested commit. Mark it latest so
+   `/releases/latest/download/latest.json` resolves to it. The public files are the installer, its `.sig`,
+   `latest.json` and optionally `SHA256SUMS.txt`. With an authenticated GitHub CLI, running
+   `node scripts/release.mjs` builds, verifies and publishes directly.
 
-Before a release that changes how the macOS app is signed or which ONNX Runtime search by meaning downloads, run the
-**macOS search by meaning** workflow (`gh workflow run macos-meaning.yml --ref <branch>`, about 25 minutes). It runs
-the signed app and checks that it loads the runtime. A Developer ID signature would make macOS refuse Microsoft's
-library: that change also needs `com.apple.security.cs.disable-library-validation` in an entitlements file.
+## Windows signing example
 
-Updates are signed with `~/.tauri/asset-den.key`, created with `npx tauri signer generate`, whose public half is in
-`tauri.conf.json`. **Back it up somewhere safe and never commit it:** installed copies only accept updates signed with
-it, so losing it means users must reinstall by hand. `make build` signs too when the key is present, and otherwise
-builds plain installers with a warning.
+When the password was saved locally using PowerShell's `ConvertFrom-SecureString` with Windows DPAPI, run the
+following under the Windows account that protected it. The encrypted password file is specific to that account
+and computer. Never include it or the key in repository files, logs or release uploads.
 
-## Verify a release feed offline
-
-Keep `latest.json` and the three updater files (NSIS installer, universal app archive and AppImage) together in an empty staging directory. Run the following from the repository root, substituting the expected version and path.
-
-```sh
-cargo run --locked --manifest-path src-tauri/Cargo.toml --example verify_feed -- release/v1.0.0 1.0.0
+```powershell
+$version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+$env:CARGO_TARGET_DIR = Join-Path $PWD "release/v$version/target"
+$env:TAURI_SIGNING_PRIVATE_KEY = Join-Path $HOME ".tauri/mimikit-workflow.key"
+$protected = Get-Content -LiteralPath "$env:TAURI_SIGNING_PRIVATE_KEY.password.dpapi" -Raw | ConvertTo-SecureString
+try {
+    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [System.Net.NetworkCredential]::new('', $protected).Password
+    node scripts/release.mjs --dry-run
+} finally {
+    Remove-Item Env:\TAURI_SIGNING_PRIVATE_KEY_PASSWORD -ErrorAction SilentlyContinue
+}
 ```
 
-After a fresh Windows-only `make release-dry`, append `--windows-only` to check the two Windows entries. Use the full check on the merged feed. The verifier checks the exact release URLs, platform aliases, binary signatures and signed version with the public key from `tauri.conf.json`. It reads local files only. DMGs and Debian packages are separate installer checks.
+## Verify a public download offline
 
-## Release credentials
+Put the downloaded `latest.json` and installer in the same directory. The verifier checks the endpoint, URLs,
+platform aliases, signature and signed version against this branch's public key.
 
-The workflow needs two repository secrets (Settings → Secrets and variables → Actions):
+```sh
+cargo run --locked --manifest-path src-tauri/Cargo.toml --example verify_feed -- release/v1.0.1-workflow.1 1.0.1-workflow.1 --windows-only
+```
 
-| Secret | Value |
-|---|---|
-| `TAURI_SIGNING_PRIVATE_KEY` | The contents of `~/.tauri/asset-den.key` |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password. Skip it if the key has none: GitHub doesn't store empty secrets, and an unset one reads as empty. |
+The inherited macOS and Linux packaging workflow is outside the current Windows release channel.
