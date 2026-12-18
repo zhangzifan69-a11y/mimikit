@@ -5,6 +5,18 @@ All notable changes to Mimikit (called Asset Den until 0.4.0) are documented her
 
 ## [Unreleased]
 
+## [1.0.1-workflow.4] - 2026-12-19
+
+### 批量忘记
+
+- 在「丢失的文件」的「待处理」或「已忽略」中选择原目录，可按路径筛选并选择是否包含子目录。点击「批量忘记」后逐项勾选，或全选当前范围内的所有分页。
+- 确认后永久移除所选记录及其标签、收藏、评分和备注等数据，磁盘文件保持原样。想保留元数据可用「批量忽略」。确认前已找回或状态发生变化的记录会自动跳过。
+
+### Forget missing files in bulk
+
+- Open Missing files and choose an original folder in either tab. Filter by path and optionally include subfolders. Choose Forget files and select individual records or all matches across pages.
+- Forget permanently removes selected records and their metadata. Files on disk stay untouched. Use Ignore to keep metadata. Records recovered or changed during review are skipped.
+
 ## [1.0.1-workflow.3] - 2026-12-18
 
 ### 丢失的文件
