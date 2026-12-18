@@ -5,6 +5,18 @@ All notable changes to Mimikit (called Asset Den until 0.4.0) are documented her
 
 ## [Unreleased]
 
+## [1.0.1-workflow.2] - 2026-12-18
+
+### 中文
+
+- 在侧边预览、全屏和资源管理器右键预览中，模型可以选择影棚、斜纹、白色、黑色或灰色背景。默认的影棚背景带有蓝灰渐变、淡点阵和随视角移动的柔和投影。选择斜纹可恢复原有地面网格。
+- 切换背景时保留当前视角、缩放和动画状态。模型缩略图跟随背景选择，图片仍保留自己的设置。
+
+### Model backgrounds
+
+- Choose Studio, Stripes, White, Black or Gray in the side panel, full-screen viewer or File Explorer preview. Studio is the default, with a blue-gray gradient, fading dots and a soft shadow. Stripes brings back the original floor grid.
+- Keep your camera, zoom and animation state when switching. Model thumbnails follow your choice. Image backgrounds keep their own setting.
+
 ## [1.0.1-workflow.1] - 2026-12-17
 
 ### 中文
