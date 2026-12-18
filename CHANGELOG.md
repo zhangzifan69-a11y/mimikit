@@ -5,6 +5,20 @@ All notable changes to Mimikit (called Asset Den until 0.4.0) are documented her
 
 ## [Unreleased]
 
+## [1.0.1-workflow.3] - 2026-12-18
+
+### 丢失的文件
+
+- 在左侧选择原目录，可包含子目录或按路径筛选。批量忽略会保留文件记录、标签、收藏和备注，可从「已忽略」批量恢复。以后丢失的文件仍会提醒。
+- 文件夹搬家后，可重新指定目录并预览匹配情况。程序检查相对路径、文件大小和已保存的内容指纹，跳过有冲突、已编辑或找不到的目标。确认后只关联勾选项，不移动磁盘文件。
+- 资源库结构升级至 11。升级前会自动备份。旧版无法直接打开升级后的库，请保留备份。
+
+### Missing files
+
+- Select an original folder to review missing files in bulk. Include subfolders, filter by path and uncheck individual files before applying. Ignoring a record keeps its metadata and can be reversed in the Ignored tab.
+- Relink a folder by matching relative paths, sizes and available content hashes. Review skipped files and conflicts before confirming. A new library folder is added only when explicitly confirmed with a successful match.
+- The library now stores ignored records in schema 11. Mimikit backs up existing libraries before upgrading. Keep this backup if you plan to return to an older version.
+
 ## [1.0.1-workflow.2] - 2026-12-18
 
 ### 中文

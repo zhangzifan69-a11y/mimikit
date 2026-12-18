@@ -7,6 +7,11 @@ at launch and when you choose **Check for updates**. Turn off the launch check i
 
 ## Switching from older builds
 
+From `1.0.1-workflow.3`, the library stores ignored missing records in schema 11. The upgrade makes a
+`before-upgrade-*.db` backup automatically. Keep this copy for rollback. Earlier workflow builds can read
+the pre-upgrade copy but cannot open a schema 11 database. Ignoring a missing record affects only that
+occurrence. The Ignored tab can return it to the review list without changing any file on disk.
+
 1. Make a library backup in **Settings → Backups and storage**. Keep the original assets separately.
 2. Quit Mimikit, including the tray instance. Install the Windows x64 package from
    [Workflow releases](https://github.com/zhangzifan69-a11y/mimikit/releases/latest) once. Versions before
